@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Трекер расходов на неделю</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF7F4;
+      --bg-warm: #F3EEEA;
+      --card: #FFFFFF;
+      --card-alt: #FDFBF9;
+      --ink: #4A4643;
+      --ink-muted: #7A7672;
+      --ink-soft: #A39E99;
+      --line: #EAE4DE;
+      --line-light: #F0EBE6;
+      --accent: #C9B8A8;
+      --accent-soft: #E8DDD3;
+      --sage: #B7C7B5;
+      --sage-soft: #E6EDE5;
+      --peach: #E8CFC2;
+      --peach-soft: #F6EAE4;
+      --rose: #D9C2C2;
+      --rose-soft: #F3EAEA;
+      --danger: #D4A9A9;
+      --danger-soft: #F7EEEE;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 8px rgba(74, 70, 67, 0.04), 0 8px 24px rgba(74, 70, 67, 0.03);
+      --shadow-hover: 0 4px 12px rgba(74, 70, 67, 0.06), 0 12px 28px rgba(74, 70, 67, 0.05);
+      --transition: 180ms cubic-bezier(0.2, 0.6, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 40px 24px 56px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .header-left {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 18px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #3F3B38;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-muted);
+      max-width: 520px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: stretch;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 24px;
+      min-width: 180px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .summary-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #3F3B38;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-value span {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-left: 2px;
+    }
+
+    .summary-card.accent {
+      background: #F7F4F1;
+      border-color: #EBE4DD;
+    }
+
+    .summary-meta {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 6px;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-note {
+      font-size: 13px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar-note .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--sage);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-warm);
+      color: var(--ink);
+    }
+
+    .btn-ghost {
+      border-color: var(--line);
+      background: var(--card);
+    }
+
+    .btn-ghost:hover {
+      border-color: #DDD5CD;
+      background: #FBF9F7;
+    }
+
+    .btn-danger:hover {
+      color: #A06A6A;
+      background: var(--danger-soft);
+      border-color: #EDDADA;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Week grid */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1200px) {
+      .week-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .week-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .week-grid {
+        grid-template-columns: 1fr;
+      }
+      .page {
+        padding: 28px 16px 40px;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      .summary-card {
+        min-width: 140px;
+        flex: 1;
+      }
+      .header-right {
+        width: 100%;
+      }
+    }
+
+    /* Day card */
+    .day-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 320px;
+      box-shadow: var(--shadow);
+      transition: box-shadow var(--transition), transform var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .day-card:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .day-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--day-color, var(--accent));
+      opacity: 0.9;
+    }
+
+    .day-card[data-day="0"] { --day-color: #D8C9BC; --day-soft: #F7F2EE; }
+    .day-card[data-day="1"] { --day-color: #C9CDBF; --day-soft: #F3F5F1; }
+    .day-card[data-day="2"] { --day-color: #D6CFC3; --day-soft: #F7F5F2; }
+    .day-card[data-day="3"] { --day-color: #CFC9C8; --day-soft: #F5F3F3; }
+    .day-card[data-day="4"] { --day-color: #D9CEC4; --day-soft: #F7F3F0; }
+    .day-card[data-day="5"] { --day-color: #DCCFC8; --day-soft: #F8F3F1; }
+    .day-card[data-day="6"] { --day-color: #CFCFC8; --day-soft: #F4F5F2; }
+
+    .day-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line-light);
+    }
+
+    .day-name {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #3F3B38;
+      letter-spacing: -0.01em;
+    }
+
+    .day-date-label {
+      font-size: 11px;
+      color: var(--ink-soft);
+      margin-top: 2px;
+      display: block;
+      font-weight: 500;
+    }
+
+    .day-total {
+      font-size: 14px;
+      font-weight: 700;
+      color: #5A5551;
+      background: var(--day-soft, #F7F4F1);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      border: 1px solid #F0EBE6;
+    }
+
+    .day-total.empty {
+      color: var(--ink-soft);
+      font-weight: 500;
+    }
+
+    /* Items list */
+    .items {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex: 1;
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .items-empty {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 8px;
+      margin-bottom: 14px;
+      color: #B5AFA9;
+      font-size: 13px;
+      line-height: 1.6;
+      border: 1px dashed #EBE5DF;
+      border-radius: 10px;
+      background: #FCFAF8;
+      min-height: 80px;
+    }
+
+    .items-empty.hidden {
+      display: none;
+    }
+
+    .item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      background: #FBF9F7;
+      border: 1px solid #F0EBE6;
+      border-radius: 9px;
+      font-size: 13px;
+      transition: background var(--transition);
+    }
+
+    .item:hover {
+      background: #F7F4F1;
+    }
+
+    .item-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-name {
+      display: block;
+      color: #4E4A47;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      line-height: 1.4;
+    }
+
+    .item-amount {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+
+    .item-delete {
+      background: none;
+      border: none;
+      color: #C9C2BC;
+      cursor: pointer;
+      padding: 2px;
+      margin: -2px -2px 0 0;
+      line-height: 1;
+      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all var(--transition);
+      font-size: 18px;
+      font-family: inherit;
+    }
+
+    .item-delete:hover {
+      color: #B07A7A;
+      background: #F7EFEF;
+    }
+
+    .item-delete:focus-visible,
+    .btn:focus-visible,
+    .field-input:focus-visible,
+    .add-btn:focus-visible {
+      outline: 2px solid #D8CFC6;
+      outline-offset: 2px;
+    }
+
+    /* Add form */
+    .add-form {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--line-light);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .add-form-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .field.field-amount {
+      width: 88px;
+      flex: 0 0 88px;
+    }
+
+    .field-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: #A9A39D;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding-left: 2px;
+    }
+
+    .field-input {
+      width: 100%;
+      min-width: 0;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: #FCFAF8;
+      border: 1px solid #E8E2DC;
+      border-radius: 9px;
+      padding: 9px 10px;
+      transition: all var(--transition);
+      outline: none;
+      min-height: 38px;
+    }
+
+    .field-input::placeholder {
+      color: #BEB8B2;
+    }
+
+    .field-input:hover {
+      border-color: #D9D1C9;
+    }
+
+    .field-input:focus {
+      border-color: #D2C6BA;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(216, 201, 188, 0.18);
+    }
+
+    .field-input[type="number"] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hide number spinners for cleaner look */
+    .field-input[type="number"]::-webkit-outer-spin-button,
+    .field-input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .field-input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .add-btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6A655F;
+      background: #F6F2EE;
+      border: 1px solid #EAE3DC;
+      border-radius: 9px;
+      padding: 9px 12px;
+      cursor: pointer;
+      transition: all var(--transition);
+      width: 100%;
+      min-height: 38px;
+    }
+
+    .add-btn:hover {
+      background: #F0EBE6;
+      border-color: #DDD4CB;
+      color: #4A4643;
+    }
+
+    .add-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Footer note */
+    .footer {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: #A39E99;
+      margin: 0;
+      line-height: 1.7;
+      max-width: 620px;
+    }
+
+    .footer-note strong {
+      color: #8A8580;
+      font-weight: 600;
+    }
+
+    .week-stats {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .week-stat {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .week-stat strong {
+      color: #5A5551;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Small helper for visually hidden labels */
+    .sr-only {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(1px, 1px, 1px, 1px);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="header-left">
+        <div class="eyebrow">Личный бюджет</div>
+        <h1>Расходы на неделю</h1>
+        <p class="subtitle">Простой трекер покупок на каждый день. Записывайте траты, чтобы видеть, куда уходит бюджет.</p>
+      </div>
+      <div class="header-right">
+        <div class="summary-card">
+          <span class="summary-label">Потрачено за неделю</span>
+          <div class="summary-value" id="weekTotal">0 <span>₽</span></div>
+          <div class="summary-meta" id="weekCount">Покупок пока нет</div>
+        </div>
+        <div class="summary-card accent">
+          <span class="summary-label">Среднее в день</span>
+          <div class="summary-value" id="dayAverage">0 <span>₽</span></div>
+          <div class="summary-meta">за 7 дней</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="toolbar-note">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Данные сохраняются автоматически в этом браузере</span>
+      </div>
+      <button type="button" class="btn btn-ghost btn-danger" id="clearWeekBtn" title="Удалить все записи за неделю">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h18"></path>
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+        </svg>
+        Очистить неделю
+      </button>
+    </div>
+
+    <main class="week-grid" id="weekGrid" aria-label="Дни недели">
+      <!-- Day cards are rendered by JavaScript -->
+    </main>
+
+    <footer class="footer">
+      <p class="footer-note"><strong>Совет:</strong> записывайте покупку сразу после оплаты — так трекер останется точным, а итоги за неделю будут полезными.</p>
+      <div class="week-stats">
+        <div class="week-stat">Самый затратный день: <strong id="maxDay">—</strong></div>
+        <div class="week-stat">Всего записей: <strong id="totalEntries">0</strong></div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'weekly-expense-tracker-v1';
+
+      const DAYS = [
+        { id: 'mon', name: 'Понедельник', short: 'Пн' },
+        { id: 'tue', name: 'Вторник',     short: 'Вт' },
+        { id: 'wed', name: 'Среда',       short: 'Ср' },
+        { id: 'thu', name: 'Четверг',     short: 'Чт' },
+        { id: 'fri', name: 'Пятница',     short: 'Пт' },
+        { id: 'sat', name: 'Суббота',     short: 'Сб' },
+        { id: 'sun', name: 'Воскресенье', short: 'Вс' }
+      ];
+
+      /**
+       * Data shape:
+       * {
+       *   mon: [ { id: string, name: string, amount: number }, ... ],
+       *   ...
+       * }
+       */
+      function createEmptyData() {
+        const data = {};
+        DAYS.forEach(function (day) {
+          data[day.id] = [];
+        });
+        return data;
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createEmptyData();
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return createEmptyData();
+          // Normalize: keep only known days and valid items
+          const data = createEmptyData();
+          DAYS.forEach(function (day) {
+            const items = Array.isArray(parsed[day.id]) ? parsed[day.id] : [];
+            data[day.id] = items
+              .filter(function (item) {
+                return item && typeof item === 'object' && typeof item.name === 'string' && item.name.trim() !== '' && typeof item.amount === 'number' && isFinite(item.amount) && item.amount > 0;
+              })
+              .map(function (item) {
+                return {
+                  id: typeof item.id === 'string' ? item.id : makeId(),
+                  name: item.name.trim(),
+                  amount: roundAmount(item.amount)
+                };
+              });
+          });
+          return data;
+        } catch (e) {
+          return createEmptyData();
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Storage may be unavailable; the app still works for the session.
+        }
+      }
+
+      function makeId() {
+        return 'i_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function roundAmount(value) {
+        // Keep up to 2 decimals, avoid floating point noise
+        return Math.round((value + Number.EPSILON) * 100) / 100;
+      }
+
+      function formatMoney(value) {
+        const rounded = roundAmount(value);
+        const isInteger = Math.abs(rounded - Math.round(rounded)) < 0.0001;
+        try {
+          return new Intl.NumberFormat('ru-RU', {
+            minimumFractionDigits: isInteger ? 0 : 2,
+            maximumFractionDigits: 2
+          }).format(rounded);
+        } catch (e) {
+          return isInteger ? String(Math.round(rounded)) : rounded.toFixed(2);
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getDayTotal(dayId) {
+        return state[dayId].reduce(function (sum, item) {
+          return sum + item.amount;
+        }, 0);
+      }
+
+      function getWeekTotal() {
+        return DAYS.reduce(function (sum, day) {
+          return sum + getDayTotal(day.id);
+        }, 0);
+      }
+
+      function getWeekCount() {
+        return DAYS.reduce(function (count, day) {
+          return count + state[day.id].length;
+        }, 0);
+      }
+
+      function pluralizePurchases(n) {
+        var mod10 = n % 10;
+        var mod100 = n % 100;
+        if (mod10 === 1 && mod100 !== 11) return n + ' покупка';
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return n + ' покупки';
+        return n + ' покупок';
+      }
+
+      // State
+      let state = loadData();
+
+      // DOM refs
+      const weekGrid = document.getElementById('weekGrid');
+      const weekTotalEl = document.getElementById('weekTotal');
+      const weekCountEl = document.getElementById('weekCount');
+      const dayAverageEl = document.getElementById('dayAverage');
+      const clearWeekBtn = document.getElementById('clearWeekBtn');
+      const maxDayEl = document.getElementById('maxDay');
+      const totalEntriesEl = document.getElementById('totalEntries');
+
+      function render() {
+        weekGrid.innerHTML = DAYS.map(function (day, index) {
+          var items = state[day.id];
+          var total = getDayTotal(day.id);
+          var totalText = formatMoney(total);
+          var itemsHtml = '';
+
+          if (items.length === 0) {
+            itemsHtml = '<div class="items-empty" id="empty-' + day.id + '">Пока нет записей.<br>Добавьте первую покупку.</div>' +
+                        '<ul class="items" id="items-' + day.id + '" aria-label="Покупки за ' + escapeHtml(day.name.toLowerCase()) + '" style="display:none;"></ul>';
+          } else {
+            itemsHtml = '<div class="items-empty hidden" id="empty-' + day.id + '">Пока нет записей.<br>Добавьте первую покупку.</div>' +
+              '<ul class="items" id="items-' + day.id + '" aria-label="Покупки за ' + escapeHtml(day.name.toLowerCase()) + '">' +
+              items.map(function (item) {
+                return (
+                  '<li class="item" data-item-id="' + escapeHtml(item.id) + '">' +
+                    '<div class="item-left">' +
+                      '<span class="item-name">' + escapeHtml(item.name) + '</span>' +
+                      '<span class="item-amount">' + formatMoney(item.amount) + ' ₽</span>' +
+                    '</div>' +
+                    '<button type="button" class="item-delete" data-action="delete" data-day="' + escapeHtml(day.id) + '" data-id="' + escapeHtml(item.id) + '" aria-label="Удалить «' + escapeHtml(item.name) + '»" title="Удалить">' +
+                      '<span aria-hidden="true">×</span>' +
+                    '</button>' +
+                  '</li>'
+                );
+              }).join('') +
+              '</ul>';
+          }
+
+          return (
+            '<section class="day-card" data-day="' + index + '" data-day-id="' + escapeHtml(day.id) + '">' +
+              '<div class="day-header">' +
+                '<div>' +
+                  '<h2 class="day-name">' + escapeHtml(day.name) + '</h2>' +
+                  '<span class="day-date-label">' + escapeHtml(day.short) + '</span>' +
+                '</div>' +
+                '<div class="day-total' + (total === 0 ? ' empty' : '') + '" id="total-' + day.id + '">' + totalText + ' ₽</div>' +
+              '</div>' +
+              itemsHtml +
+              '<form class="add-form" data-day="' + escapeHtml(day.id) + '" autocomplete="off">' +
+                '<div class="add-form-row">' +
+                  '<label class="field">' +
+                    '<span class="field-label">Покупка</span>' +
+                    '<input class="field-input" type="text" name="name" placeholder="Например, молоко" maxlength="80" required>' +
+                  '</label>' +
+                  '<label class="field field-amount">' +
+                    '<span class="field-label">Сумма</span>' +
+                    '<input class="field-input" type="number" name="amount" placeholder="0" min="0.01" step="0.01" inputmode="decimal" required>' +
+                  '</label>' +
+                '</div>' +
+                '<button type="submit" class="add-btn">Добавить</button>' +
+              '</form>' +
+            '</section>'
+          );
+        }).join('');
+
+        updateSummary();
+      }
+
+      function updateSummary() {
+        var total = getWeekTotal();
+        var count = getWeekCount();
+        var average = total / 7;
+
+        weekTotalEl.innerHTML = formatMoney(total) + ' <span>₽</span>';
+        dayAverageEl.innerHTML = formatMoney(average) + ' <span>₽</span>';
+        weekCountEl.textContent = count === 0 ? 'Покупок пока нет' : pluralizePurchases(count);
+        totalEntriesEl.textContent = String(count);
+
+        // Find max day
+        var maxDayName = '—';
+        var maxValue = 0;
+        DAYS.forEach(function (day) {
+          var dayTotal = getDayTotal(day.id);
+          if (dayTotal > maxValue) {
+            maxValue = dayTotal;
+            maxDayName = day.name.toLowerCase();
+          }
+        });
+        maxDayEl.textContent = maxValue > 0 ? maxDayName : '—';
+      }
+
+      function updateDay(dayId) {
+        var day = DAYS.find(function (d) { return d.id === dayId; });
+        if (!day) return;
+        var items = state[dayId];
+        var total = getDayTotal(dayId);
+        var totalEl = document.getElementById('total-' + dayId);
+        var itemsEl = document.getElementById('items-' + dayId);
+        var emptyEl = document.getElementById('empty-' + dayId);
+
+        if (totalEl) {
+          totalEl.textContent = formatMoney(total) + ' ₽';
+          totalEl.classList.toggle('empty', total === 0);
+        }
+
+        if (items.length === 0) {
+          if (itemsEl) {
+            itemsEl.innerHTML = '';
+            itemsEl.style.display = 'none';
+          }
+          if (emptyEl) emptyEl.classList.remove('hidden');
+        } else {
+          if (emptyEl) emptyEl.classList.add('hidden');
+          if (itemsEl) {
+            itemsEl.style.display = '';
+            itemsEl.innerHTML = items.map(function (item) {
+              return (
+                '<li class="item" data-item-id="' + escapeHtml(item.id) + '">' +
+                  '<div class="item-left">' +
+                    '<span class="item-name">' + escapeHtml(item.name) + '</span>' +
+                    '<span class="item-amount">' + formatMoney(item.amount) + ' ₽</span>' +
+                  '</div>' +
+                  '<button type="button" class="item-delete" data-action="delete" data-day="' + escapeHtml(dayId) + '" data-id="' + escapeHtml(item.id) + '" aria-label="Удалить «' + escapeHtml(item.name) + '»" title="Удалить">' +
+                    '<span aria-hidden="true">×</span>' +
+                  '</button>' +
+                '</li>'
+              );
+            }).join('');
+          }
+        }
+
+        updateSummary();
+      }
+
+      function addItem(dayId, name, amount) {
+        if (!state[dayId]) return;
+        var trimmedName = String(name || '').trim();
+        var numericAmount = typeof amount === 'number' ? amount : parseFloat(String(amount).replace(',', '.'));
+
+        if (!trimmedName) return false;
+        if (!isFinite(numericAmount) || numericAmount <= 0) return false;
+
+        state[dayId].push({
+          id: makeId(),
+          name: trimmedName,
+          amount: roundAmount(numericAmount)
+        });
+        saveData();
+        updateDay(dayId);
+        return true;
+      }
+
+      function deleteItem(dayId, itemId) {
+        if (!state[dayId]) return;
+        var before = state[dayId].length;
+        state[dayId] = state[dayId].filter(function (item) {
+          return item.id !== itemId;
+        });
+        if (state[dayId].length !== before) {
+          saveData();
+          updateDay(dayId);
+        }
+      }
+
+      function clearWeek() {
+        var count = getWeekCount();
+        if (count === 0) {
+          return;
+        }
+        var ok = window.confirm('Удалить все записи за неделю? Это действие нельзя отменить.');
+        if (!ok) return;
+        state = createEmptyData();
+        saveData();
+        render();
+      }
+
+      // Event delegation for form submits
+      weekGrid.addEventListener('submit', function (e) {
+        var form = e.target.closest('.add-form');
+        if (!form) return;
+        e.preventDefault();
+
+        var dayId = form.getAttribute('data-day');
+        var nameInput = form.querySelector('input[name="name"]');
+        var amountInput = form.querySelector('input[name="amount"]');
+        if (!nameInput || !amountInput) return;
+
+        var name = nameInput.value.trim();
+        var rawAmount = amountInput.value.trim().replace(',', '.');
+        var amount = parseFloat(rawAmount);
+
+        if (!name) {
+          nameInput.focus();
+          return;
+        }
+        if (!rawAmount || !isFinite(amount) || amount <= 0) {
+          amountInput.focus();
+          return;
+        }
+
+        var added = addItem(dayId, name, amount);
+        if (added) {
+          form.reset();
+          nameInput.focus();
+        }
+      });
+
+      // Event delegation for delete buttons
+      weekGrid.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-action="delete"]');
+        if (!btn) return;
+        var dayId = btn.getAttribute('data-day');
+        var itemId = btn.getAttribute('data-id');
+        if (dayId && itemId) {
+          deleteItem(dayId, itemId);
+        }
+      });
+
+      clearWeekBtn.addEventListener('click', clearWeek);
+
+      // Initial render
+      render();
+    })();
+  </script>
+</body>
+</html>
